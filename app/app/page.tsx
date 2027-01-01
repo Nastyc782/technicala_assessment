@@ -43,6 +43,7 @@ async function readJson<T>(response: Response): Promise<T> {
 export default function Home() {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [user, setUser] = useState<User | null>(null);
+  const [demoCredentials, setDemoCredentials] = useState<{ email: string; password: string } | null>(null);
   const [csrfToken, setCsrfToken] = useState("");
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState("");
@@ -66,6 +67,30 @@ export default function Home() {
   const [reportFrom, setReportFrom] = useState("");
   const [reportTo, setReportTo] = useState("");
   const [report, setReport] = useState<ReportData | null>(null);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    let active = true;
+    fetch("/api/auth/demo-credentials", { cache: "no-store" })
+      .then(async response => {
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error(`Could not load local demo credentials (${response.status}).`);
+        const credentials: unknown = await response.json();
+        if (typeof credentials !== "object" || credentials === null ||
+            !("email" in credentials) || typeof credentials.email !== "string" ||
+            !("password" in credentials) || typeof credentials.password !== "string") {
+          throw new Error("Local demo credentials response is invalid.");
+        }
+        return { email: credentials.email, password: credentials.password };
+      })
+      .then(credentials => {
+        if (active && credentials) setDemoCredentials(credentials);
+      })
+      .catch(reason => {
+        if (active) console.error("Unable to load local demo credentials.", reason);
+      });
+    return () => { active = false; };
+  }, []);
 
   async function refresh() {
     const [a, p, s, at, t, c, sl] = await Promise.all([
@@ -269,9 +294,10 @@ export default function Home() {
       <form className="login-card" onSubmit={login}>
         <div className="brand-mark">M</div><p className="eyebrow">UNIFIED MANAGEMENT</p><h1>Welcome back</h1>
         <p className="muted">Sign in to manage appointments, inventory, attendance and expenses.</p>
+        {demoCredentials && <p className="muted"><strong>Local demo email:</strong> <code>{demoCredentials.email}</code><br /><strong>Temporary password:</strong> <code>{demoCredentials.password}</code></p>}
         {error && <div className="form-error" role="alert">{error}</div>}
-        <Field label="Email"><input name="email" type="email" autoComplete="username" required /></Field>
-        <Field label="Password"><input name="password" type="password" autoComplete="current-password" required /></Field>
+        <Field label="Email"><input name="email" type="email" autoComplete="username" defaultValue={demoCredentials?.email ?? ""} required /></Field>
+        <Field label="Password"><input name="password" type="password" autoComplete="current-password" defaultValue={demoCredentials?.password ?? ""} required /></Field>
         <button className="primary full-width">Sign in</button>
       </form>
     </main>;
