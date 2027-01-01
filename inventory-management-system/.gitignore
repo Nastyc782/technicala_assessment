@@ -1,0 +1,14 @@
+/config/database.local.php
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+/storage/uploads/products/*
+!/storage/uploads/products/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/vendor/
+.DS_Store

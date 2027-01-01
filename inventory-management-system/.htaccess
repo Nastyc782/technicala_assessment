@@ -1,0 +1,5 @@
+Options -Indexes
+RewriteEngine On
+
+RewriteRule ^(?:config|database|src|storage|bin|tests|vendor)(?:/|$) - [F,NC,L]
+RewriteRule ^(?!public/)(.*)$ public/$1 [L]
