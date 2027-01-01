@@ -1,7 +1,8 @@
 import Database from "better-sqlite3";
 import path from "node:path";
 
-const db = new Database(path.join(process.cwd(), "assessment.db"));
+const dataDirectory = process.env.APP_DATA_DIR || process.cwd();
+const db = new Database(path.join(dataDirectory, "assessment.db"));
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 
