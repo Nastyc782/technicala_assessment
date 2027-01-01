@@ -6,7 +6,8 @@ import { authorizationError } from "@/lib/auth";
 import db from "@/lib/db";
 import { positiveInteger } from "@/lib/validation";
 
-const imageDirectory = path.join(process.cwd(), "storage", "product-images");
+const dataDirectory = process.env.APP_DATA_DIR || path.join(process.cwd(), "storage");
+const imageDirectory = path.join(dataDirectory, "product-images");
 const maximumImageSize = 2 * 1024 * 1024;
 const mimeToExtension: Record<string, string> = {
   "image/jpeg": ".jpg",
