@@ -68,8 +68,7 @@ export function authorizationError(request: NextRequest, mutation = false, admin
     if (!cookieToken || cookieToken !== headerToken || cookieToken !== session?.csrf_token) {
       return NextResponse.json({ error: "Invalid CSRF token." }, { status: 403 });
     }
-    if (origin && origin !== request.nextUrl.origin) {
-      return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
+   if (origin && (!URL.canParse(origin) || new URL(origin).host !== request.headers.get("host"))) { request rejected." }, { status: 403 });
     }
   }
   return null;
