@@ -126,10 +126,12 @@ cd ..\inventory-management-system
 
 ## Production and deployment notes
 
-- Serve over HTTPS so the session cookie is `Secure`; set a production admin password before first initialization.
-- Persist and back up `assessment.db` and `storage/product-images`.
-- SQLite is suitable for the single-instance assessment deployment. A multi-instance deployment needs a shared production database and a reviewed migration.
-- No GitHub remote or deployment target is configured in this workspace; no deployment is claimed.
+- Set `APP_DATA_DIR` to an absolute, writable persistent directory in production. The app stores `assessment.db` there and stores uploaded images in its `product-images/` subdirectory. If unset, local development uses the project directory for SQLite and `storage/product-images` for images.
+- On Render, attach a persistent disk mounted at `/var/data` and set `APP_DATA_DIR=/var/data`. The disk must be attached to a paid web service; a free ephemeral filesystem does not preserve the database or uploads across restarts/deploys.
+- Set `INITIAL_ADMIN_PASSWORD` as a secret before the first production start. It must be at least 12 characters. The initial admin email is `demo@quantico.local`; there is no default password.
+- Serve over HTTPS so the session cookie is `Secure`; back up `assessment.db` and `product-images/`.
+- SQLite is suitable for a single-instance assessment deployment. A multi-instance deployment needs a shared production database and a reviewed migration.
+- Deployment is not complete until the hosted URL has been tested for login, API operations, database persistence and image upload.
 
 ## Screenshots
 
